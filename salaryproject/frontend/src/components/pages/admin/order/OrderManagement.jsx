@@ -29,6 +29,7 @@ const OrderManagement = () => {
     const itemsPerPage = 10;
     const [isLoading, setIsLoading] = useState(false);
     const [isAdding, setIsAdding] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
     const [paginationInfo, setPaginationInfo] = useState({
         count: 0,
         next: null,
@@ -45,11 +46,18 @@ const OrderManagement = () => {
         order_date: "",
         dc_number: "",
         amount: "",
-        total_qty: "",
+        total_qty: "0",
         shortage: "",
         company_name: ""
     });
+    useEffect(() => {
+        const today = new Date().toISOString().split("T")[0]; // YYYY-MM-DD format
+        setNewOrder(prev => ({
+            ...prev,
+            order_date: today
+        }));
 
+    }, []);
     useEffect(() => {
         console.log("enter");
         fetchOrders(currentPage, searchQuery);
@@ -69,7 +77,7 @@ const OrderManagement = () => {
                 }
             );
             setCompanies(response.data.results || []);
-            
+
         } catch (err) {
             console.log(err);
             setError("Error fetching companies.");
@@ -180,11 +188,11 @@ const OrderManagement = () => {
                 `${BASE_URL}/admin/order/`,
                 {
                     order_date: newOrder.order_date,
-                    dc_number:newOrder.dc_number.trim(),
-                    company_name:newOrder.company_name.trim(),
-                    amount:newOrder.amount.trim(),
-                    total_qty:newOrder.total_qty.trim(),
-                    shortage:newOrder.shortage.trim()
+                    dc_number: newOrder.dc_number.trim(),
+                    company_name: newOrder.company_name.trim(),
+                    amount: newOrder.amount.trim(),
+                    total_qty: newOrder.total_qty.trim(),
+                    shortage: newOrder.shortage.trim()
                 },
                 {
                     headers: {
@@ -230,20 +238,38 @@ const OrderManagement = () => {
         }
     };
 
-    // Update employee (PUT request)
+    // Update order (PUT request)
     const handleEditOrder = async () => {
-        if (!editingEmployee.name.trim()) {
-            toast.error("Please enter Order name");
+        if (!editingOrder) return;
+
+        if (!editingOrder.dc_number || !editingOrder.dc_number.toString().trim()) {
+            toast.error("Please enter DC Number");
             return;
         }
 
+        if (!editingOrder.company_name) {
+            toast.error("Please select Company");
+            return;
+        }
+
+        setIsEditing(true);
         try {
+            const payload = {
+                order_date: editingOrder.order_date || null,
+                dc_number: String(editingOrder.dc_number).trim(),
+                company_name: editingOrder.company_name,
+                total_qty: editingOrder.total_qty !== "" && editingOrder.total_qty !== undefined ? editingOrder.total_qty : 0,
+            };
+            if (editingOrder.amount !== undefined && editingOrder.amount !== "") {
+                payload.amount = editingOrder.amount;
+            }
+            if (editingOrder.shortage !== undefined && editingOrder.shortage !== "") {
+                payload.shortage = editingOrder.shortage;
+            }
+
             const response = await axios.put(
                 `${BASE_URL}/admin/order/${editingOrder.id}/`,
-                {
-                    name: editingOrder.name.trim(),
-                    mobile: editingOrder.mobile.trim(),
-                },
+                payload,
                 {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("adminAccessToken")}`,
@@ -253,34 +279,52 @@ const OrderManagement = () => {
             );
 
             if (response.data) {
-                setOrder(
-                    orders.map((order) =>
-                        or.id === editingOrder.id ? response.data : order
-                    )
-                );
-
                 toast.success("Order updated successfully!");
                 setShowEditPopup(false);
                 setEditingOrder(null);
+                fetchOrders(currentPage, searchQuery);
             }
         } catch (error) {
             console.error("Error updating Order:", error);
-            toast.error("Failed to update Order. Please try again.");
+            if (error.response) {
+                if (error.response.status === 400) {
+                    const errorData = error.response.data;
+                    const firstKey = Object.keys(errorData)[0];
+                    if (firstKey && Array.isArray(errorData[firstKey])) {
+                        toast.error(`${firstKey}: ${errorData[firstKey][0]}`);
+                    } else if (errorData.detail) {
+                        toast.error(errorData.detail);
+                    } else {
+                        toast.error("Validation error. Please check your input.");
+                    }
+                } else if (error.response.status === 401) {
+                    toast.error("Unauthorized. Please login again.");
+                } else if (error.response.status === 403) {
+                    toast.error("You don't have permission to update Order.");
+                } else {
+                    toast.error("Failed to update Order. Please try again.");
+                }
+            } else if (error.request) {
+                toast.error("Network error. Please check your connection.");
+            } else {
+                toast.error("An error occurred. Please try again.");
+            }
+        } finally {
+            setIsEditing(false);
         }
     };
 
-    // Delete aisle (DELETE request)
+    // Delete order (DELETE request)
     const handleDeleteOrder = async () => {
         if (!orderToDelete) return;
 
         try {
-            await axios.delete(`${BASE_URL}/admin//${orderToDelete.id}/`, {
+            await axios.delete(`${BASE_URL}/admin/order/${orderToDelete.id}/`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem("adminAccessToken")}`,
                 },
             });
 
-            setOrder(orders.filter((order) => order.id !== orderToDelete.id));
             toast.success("Order deleted successfully!");
             // Refresh to update pagination if needed
             fetchOrders(currentPage, searchQuery);
@@ -294,7 +338,17 @@ const OrderManagement = () => {
     };
 
     const handleEditClick = (order) => {
-        setEditingOrder({ ...order });
+        setEditingOrder({
+            id: order.id,
+            order_date: order.order_date || "",
+            dc_number: order.dc_number || "",
+            company_name: (order.company_name && typeof order.company_name === "object")
+                ? order.company_name.id
+                : (order.company_name || ""),
+            amount: order.amount || "",
+            total_qty: order.total_qty !== undefined && order.total_qty !== null ? order.total_qty : "0",
+            shortage: order.shortage || "",
+        });
         setShowEditPopup(true);
     };
 
@@ -304,9 +358,14 @@ const OrderManagement = () => {
     };
 
     const resetForm = () => {
+        const today = new Date().toISOString().split("T")[0];
         setNewOrder({
-            name: "",
-            mobile: "",
+            order_date: today,
+            dc_number: "",
+            amount: "",
+            total_qty: "0",
+            shortage: "",
+            company_name: "",
         });
     };
 
@@ -375,13 +434,7 @@ const OrderManagement = () => {
                                     Company Name
                                 </th>
                                 <th className="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border-b border-red-100">
-                                    Amount
-                                </th>
-                                <th className="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border-b border-red-100">
                                     Total Quantity
-                                </th>
-                                <th className="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border-b border-red-100">
-                                    Shortage
                                 </th>
                                 <th className="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border-b border-red-100">
                                     Actions
@@ -456,21 +509,7 @@ const OrderManagement = () => {
                                         <td className="px-4 md:px-6 py-3 md:py-4">
                                             <div className="flex items-center">
                                                 <p className="text-xs md:text-sm font-mono font-bold text-gray-900 truncate max-w-[100px] md:max-w-[150px] lg:max-w-none">
-                                                    {order.amount}
-                                                </p>
-                                            </div>
-                                        </td>
-                                        <td className="px-4 md:px-6 py-3 md:py-4">
-                                            <div className="flex items-center">
-                                                <p className="text-xs md:text-sm font-mono font-bold text-gray-900 truncate max-w-[100px] md:max-w-[150px] lg:max-w-none">
                                                     {order.total_qty}
-                                                </p>
-                                            </div>
-                                        </td>
-                                        <td className="px-4 md:px-6 py-3 md:py-4">
-                                            <div className="flex items-center">
-                                                <p className="text-xs md:text-sm font-mono font-bold text-gray-900 truncate max-w-[100px] md:max-w-[150px] lg:max-w-none">
-                                                    {order.shortage}
                                                 </p>
                                             </div>
                                         </td>
@@ -611,7 +650,7 @@ const OrderManagement = () => {
                                 </button>
                             </div>
 
-                            <div className="space-y-3 md:space-y-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
 
                                 {/* Order Date */}
                                 <div>
@@ -660,68 +699,30 @@ const OrderManagement = () => {
                                         <option value="">Select Company</option>
                                         {companies.map((company) => (
                                             <option key={company.id} value={company.id}>
-                                            {company.name}
+                                                {company.name}
                                             </option>
                                         ))}
                                     </select>
                                 </div>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
 
-                                    {/* Amount */}
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                                            Amount *
-                                        </label>
-                                        <input
-                                            type="number"
-                                            value={newOrder.amount}
-                                            onChange={(e) =>
-                                                setNewOrder({ ...newOrder, amount: e.target.value })
-                                            }
-                                            className="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg md:rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all hover:border-red-300 text-sm md:text-base"
-                                            placeholder="Amount"
-                                            disabled={isAdding}
-                                        />
-                                    </div>
 
-                                    {/* Total Quantity */}
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                                            Total Qty *
-                                        </label>
-                                        <input
-                                            type="number"
-                                            value={newOrder.total_qty}
-                                            onChange={(e) =>
-                                                setNewOrder({ ...newOrder, total_qty: e.target.value })
-                                            }
-                                            className="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg md:rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all hover:border-red-300 text-sm md:text-base"
-                                            placeholder="Total Qty"
-                                            disabled={isAdding}
-                                        />
-                                    </div>
 
-                                    {/* Shortage */}
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                                            Shortage
-                                        </label>
-                                        <input
-                                            type="number"
-                                            value={newOrder.shortage}
-                                            onChange={(e) =>
-                                                setNewOrder({ ...newOrder, shortage: e.target.value })
-                                            }
-                                            className="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg md:rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all hover:border-red-300 text-sm md:text-base"
-                                            placeholder="Shortage"
-                                            disabled={isAdding}
-                                        />
-                                    </div>
-
+                                {/* Total Quantity */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Total Qty *
+                                    </label>
+                                    <input
+                                        type="number"
+                                        value={newOrder.total_qty}
+                                        onChange={(e) =>
+                                            setNewOrder({ ...newOrder, total_qty: e.target.value })
+                                        }
+                                        className="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg md:rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all hover:border-red-300 text-sm md:text-base"
+                                        placeholder="Total Qty"
+                                        disabled={isAdding}
+                                    />
                                 </div>
-
-
-
 
                             </div>
 
@@ -775,178 +776,262 @@ const OrderManagement = () => {
                         </div>
                     </div>
                 </div>
-            )}
+            )
+            }
 
-            {/* Edit Employee Popup */}
-            {showEditPopup && editingOrder && (
-                <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-3 md:p-4 z-50 backdrop-blur-sm">
-                    <div className="bg-white rounded-xl md:rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto border border-green-100 mx-2">
-                        <div className="p-4 md:p-6">
-                            <div className="flex justify-between items-center mb-4 md:mb-6">
-                                <div className="flex items-center space-x-2 md:space-x-3">
-                                    <div className="p-2 bg-green-50 rounded-lg border border-green-100">
-                                        <FaEdit className="text-lg md:text-xl text-green-600" />
+            {/* Edit Order Popup */}
+            {
+                showEditPopup && editingOrder && (
+                    <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-3 md:p-4 z-50 backdrop-blur-sm">
+                        <div className="bg-white rounded-xl md:rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto border border-green-100 mx-2">
+                            <div className="p-4 md:p-6">
+                                <div className="flex justify-between items-center mb-4 md:mb-6">
+                                    <div className="flex items-center space-x-2 md:space-x-3">
+                                        <div className="p-2 bg-green-50 rounded-lg border border-green-100">
+                                            <FaEdit className="text-lg md:text-xl text-green-600" />
+                                        </div>
+                                        <h2 className="text-lg md:text-xl font-bold text-gray-900">
+                                            Edit Order #{editingOrder.id}
+                                        </h2>
                                     </div>
-                                    <h2 className="text-lg md:text-xl font-bold text-gray-900">
-                                        Edit Order #{editingOrder.id}
-                                    </h2>
-                                </div>
-                                <button
-                                    onClick={() => {
-                                        setShowEditPopup(false);
-                                        setEditingOrder(null);
-                                    }}
-                                    className="text-gray-400 hover:text-green-600 text-xl md:text-2xl transition-colors"
-                                >
-                                    &times;
-                                </button>
-                            </div>
-
-                            <div className="space-y-3 md:space-y-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Order Name *
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={editingOrder.name}
-                                        onChange={(e) =>
-                                            setEditingOrder({ ...editingOrder, name: e.target.value })
-                                        }
-                                        className="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg md:rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all hover:border-green-300 text-sm md:text-base"
-                                        placeholder="Enter Order name"
-                                    />
+                                    <button
+                                        onClick={() => {
+                                            setShowEditPopup(false);
+                                            setEditingOrder(null);
+                                        }}
+                                        className="text-gray-400 hover:text-green-600 text-xl md:text-2xl transition-colors"
+                                        disabled={isEditing}
+                                    >
+                                        &times;
+                                    </button>
                                 </div>
 
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Mobile
-                                    </label>
-                                    <div className="flex items-center">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+                                    {/* Order Date */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                            Order Date *
+                                        </label>
+                                        <input
+                                            type="date"
+                                            value={editingOrder.order_date || ""}
+                                            onChange={(e) =>
+                                                setEditingOrder({ ...editingOrder, order_date: e.target.value })
+                                            }
+                                            className="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg md:rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all hover:border-green-300 text-sm md:text-base"
+                                            disabled={isEditing}
+                                        />
+                                    </div>
+
+                                    {/* DC Number */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                            DC Number *
+                                        </label>
                                         <input
                                             type="text"
-                                            value={editingOrder.mobile || ""}
+                                            value={editingOrder.dc_number || ""}
                                             onChange={(e) =>
-                                                setEditingOrder({
-                                                    ...editingOrder,
-                                                    mobile: e.target.value,
-                                                })
+                                                setEditingOrder({ ...editingOrder, dc_number: e.target.value })
                                             }
-                                            className="flex-1 px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg md:rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all hover:border-green-300 text-sm md:text-base"
-                                            placeholder="Enter Mobile Number"
+                                            className="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg md:rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all hover:border-green-300 text-sm md:text-base"
+                                            placeholder="Enter DC Number"
+                                            disabled={isEditing}
+                                        />
+                                    </div>
+
+                                    {/* Company Name Dropdown */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                            Company Name *
+                                        </label>
+                                        <select
+                                            value={editingOrder.company_name || ""}
+                                            onChange={(e) =>
+                                                setEditingOrder({ ...editingOrder, company_name: e.target.value })
+                                            }
+                                            className="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg md:rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all hover:border-green-300 text-sm md:text-base bg-white"
+                                            disabled={isEditing}
+                                        >
+                                            <option value="">Select Company</option>
+                                            {companies.map((company) => (
+                                                <option key={company.id} value={company.id}>
+                                                    {company.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    {/* Total Quantity */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                            Total Qty *
+                                        </label>
+                                        <input
+                                            type="number"
+                                            value={editingOrder.total_qty !== undefined ? editingOrder.total_qty : ""}
+                                            onChange={(e) =>
+                                                setEditingOrder({ ...editingOrder, total_qty: e.target.value })
+                                            }
+                                            className="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg md:rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all hover:border-green-300 text-sm md:text-base"
+                                            placeholder="Total Qty"
+                                            disabled={isEditing}
                                         />
                                     </div>
                                 </div>
-                            </div>
 
-                            <div className="flex flex-col sm:flex-row justify-end gap-2 md:space-x-3 mt-6 md:mt-8 pt-4 md:pt-6 border-t border-green-100">
-                                <button
-                                    onClick={() => {
-                                        setShowEditPopup(false);
-                                        setEditingOrder(null);
-                                    }}
-                                    className="px-4 md:px-6 py-2 md:py-3 border border-gray-300 text-gray-700 rounded-lg md:rounded-xl hover:bg-gray-50 transition-colors font-medium hover:border-green-300 text-sm md:text-base order-2 sm:order-1"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    onClick={handleEditOrder}
-                                    className="flex items-center justify-center px-4 md:px-6 py-2 md:py-3 bg-green-600 text-white rounded-lg md:rounded-xl hover:bg-green-700 transition-colors font-medium shadow-md hover:shadow-lg border border-green-700 text-sm md:text-base order-1 sm:order-2"
-                                >
-                                    <FaSave className="mr-2 text-sm md:text-base" />
-                                    Save Changes
-                                </button>
+                                <div className="flex flex-col sm:flex-row justify-end gap-2 md:space-x-3 mt-6 md:mt-8 pt-4 md:pt-6 border-t border-green-100">
+                                    <button
+                                        onClick={() => {
+                                            setShowEditPopup(false);
+                                            setEditingOrder(null);
+                                        }}
+                                        className="px-4 md:px-6 py-2 md:py-3 border border-gray-300 text-gray-700 rounded-lg md:rounded-xl hover:bg-gray-50 transition-colors font-medium hover:border-green-300 text-sm md:text-base order-2 sm:order-1"
+                                        disabled={isEditing}
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={handleEditOrder}
+                                        disabled={isEditing}
+                                        className="flex items-center justify-center px-4 md:px-6 py-2 md:py-3 bg-green-600 text-white rounded-lg md:rounded-xl hover:bg-green-700 transition-colors font-medium shadow-md hover:shadow-lg border border-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base order-1 sm:order-2"
+                                    >
+                                        {isEditing ? (
+                                            <>
+                                                <svg
+                                                    className="animate-spin -ml-1 mr-2 md:mr-3 h-4 w-4 md:h-5 md:w-5 text-white"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                >
+                                                    <circle
+                                                        className="opacity-25"
+                                                        cx="12"
+                                                        cy="12"
+                                                        r="10"
+                                                        stroke="currentColor"
+                                                        strokeWidth="4"
+                                                    ></circle>
+                                                    <path
+                                                        className="opacity-75"
+                                                        fill="currentColor"
+                                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                                    ></path>
+                                                </svg>
+                                                Saving...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <FaSave className="mr-2 text-sm md:text-base" />
+                                                Save Changes
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            )}
+                )
+            }
 
             {/* Delete Confirmation Popup */}
-            {showDeletePopup && orderToDelete && (
-                <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-3 md:p-4 z-50 backdrop-blur-sm">
-                    <div className="bg-white rounded-xl md:rounded-2xl shadow-2xl w-full max-w-md border border-red-100 mx-2">
-                        <div className="p-4 md:p-6">
-                            <div className="flex justify-between items-center mb-4 md:mb-6">
-                                <div className="flex items-center space-x-2 md:space-x-3">
-                                    <div className="p-2 bg-red-50 rounded-lg border border-red-100">
-                                        <FaExclamationTriangle className="text-lg md:text-xl text-red-600" />
+            {
+                showDeletePopup && orderToDelete && (
+                    <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-3 md:p-4 z-50 backdrop-blur-sm">
+                        <div className="bg-white rounded-xl md:rounded-2xl shadow-2xl w-full max-w-md border border-red-100 mx-2">
+                            <div className="p-4 md:p-6">
+                                <div className="flex justify-between items-center mb-4 md:mb-6">
+                                    <div className="flex items-center space-x-2 md:space-x-3">
+                                        <div className="p-2 bg-red-50 rounded-lg border border-red-100">
+                                            <FaExclamationTriangle className="text-lg md:text-xl text-red-600" />
+                                        </div>
+                                        <h2 className="text-lg md:text-xl font-bold text-gray-900">
+                                            Delete Order
+                                        </h2>
                                     </div>
-                                    <h2 className="text-lg md:text-xl font-bold text-gray-900">
-                                        Delete Order
-                                    </h2>
-                                </div>
-                                <button
-                                    onClick={() => {
-                                        setShowDeletePopup(false);
-                                        setOrderToDelete(null);
-                                    }}
-                                    className="text-gray-400 hover:text-red-600 text-xl md:text-2xl transition-colors"
-                                >
-                                    &times;
-                                </button>
-                            </div>
-
-                            <div className="space-y-4 md:space-y-6">
-                                <div className="text-center">
-                                    <FaExclamationTriangle className="text-4xl md:text-5xl text-red-500 mx-auto mb-3 md:mb-4" />
-                                    <p className="text-gray-700 text-base md:text-lg font-medium mb-2">
-                                        Are you sure you want to delete this order?
-                                    </p>
-                                    <p className="text-gray-600 text-sm md:text-base">
-                                        This action cannot be undone. All products in this order
-                                        will need to be reassigned.
-                                    </p>
-                                </div>
-
-                                <div className="bg-red-50 p-3 md:p-4 rounded-lg md:rounded-xl border border-red-200">
-                                    <p className="text-sm font-medium text-red-800 mb-2">
-                                        Order to be deleted:
-                                    </p>
-                                    <div className="space-y-2">
-                                        <div className="flex justify-between">
-                                            <span className="text-sm text-gray-700">Order ID:</span>
-                                            <span className="font-semibold">#{orderToDelete.id}</span>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <span className="text-sm text-gray-700">Name:</span>
-                                            <span className="font-semibold">
-                                                {orderToDelete.name}
-                                            </span>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <span className="text-sm text-gray-700">Mobile:</span>
-                                            <span className="font-semibold">
-                                                {orderToDelete.mobile || "N/A"}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="flex flex-col sm:flex-row justify-end gap-2 md:space-x-3 pt-4 border-t border-red-100">
                                     <button
                                         onClick={() => {
                                             setShowDeletePopup(false);
                                             setOrderToDelete(null);
                                         }}
-                                        className="px-4 md:px-6 py-2 md:py-3 border border-gray-300 text-gray-700 rounded-lg md:rounded-xl hover:bg-gray-50 transition-colors font-medium hover:border-gray-400 text-sm md:text-base order-2 sm:order-1"
+                                        className="text-gray-400 hover:text-red-600 text-xl md:text-2xl transition-colors"
                                     >
-                                        Cancel
+                                        &times;
                                     </button>
-                                    <button
-                                        onClick={handleDeleteOrder}
-                                        className="flex items-center justify-center px-4 md:px-6 py-2 md:py-3 bg-red-600 text-white rounded-lg md:rounded-xl hover:bg-red-700 transition-colors font-medium shadow-md hover:shadow-lg border border-red-700 text-sm md:text-base order-1 sm:order-2"
-                                    >
-                                        <FaTrash className="mr-2 text-sm md:text-base" />
-                                        Delete Order
-                                    </button>
+                                </div>
+
+                                <div className="space-y-4 md:space-y-6">
+                                    <div className="text-center">
+                                        <FaExclamationTriangle className="text-4xl md:text-5xl text-red-500 mx-auto mb-3 md:mb-4" />
+                                        <p className="text-gray-700 text-base md:text-lg font-medium mb-2">
+                                            Are you sure you want to delete this order?
+                                        </p>
+                                        <p className="text-gray-600 text-sm md:text-base">
+                                            This action cannot be undone.
+                                        </p>
+                                    </div>
+
+                                    <div className="bg-red-50 p-3 md:p-4 rounded-lg md:rounded-xl border border-red-200">
+                                        <p className="text-sm font-medium text-red-800 mb-2">
+                                            Order to be deleted:
+                                        </p>
+                                        <div className="space-y-2">
+                                            <div className="flex justify-between">
+                                                <span className="text-sm text-gray-700">Order ID:</span>
+                                                <span className="font-semibold">#{orderToDelete.id}</span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span className="text-sm text-gray-700">DC Number:</span>
+                                                <span className="font-semibold">
+                                                    {orderToDelete.dc_number || "N/A"}
+                                                </span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span className="text-sm text-gray-700">Company:</span>
+                                                <span className="font-semibold">
+                                                    {orderToDelete.customer_name || "N/A"}
+                                                </span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span className="text-sm text-gray-700">Order Date:</span>
+                                                <span className="font-semibold">
+                                                    {orderToDelete.order_date || "N/A"}
+                                                </span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span className="text-sm text-gray-700">Total Qty:</span>
+                                                <span className="font-semibold">
+                                                    {orderToDelete.total_qty || "0"}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex flex-col sm:flex-row justify-end gap-2 md:space-x-3 pt-4 border-t border-red-100">
+                                        <button
+                                            onClick={() => {
+                                                setShowDeletePopup(false);
+                                                setOrderToDelete(null);
+                                            }}
+                                            className="px-4 md:px-6 py-2 md:py-3 border border-gray-300 text-gray-700 rounded-lg md:rounded-xl hover:bg-gray-50 transition-colors font-medium hover:border-gray-400 text-sm md:text-base order-2 sm:order-1"
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            onClick={handleDeleteOrder}
+                                            className="flex items-center justify-center px-4 md:px-6 py-2 md:py-3 bg-red-600 text-white rounded-lg md:rounded-xl hover:bg-red-700 transition-colors font-medium shadow-md hover:shadow-lg border border-red-700 text-sm md:text-base order-1 sm:order-2"
+                                        >
+                                            <FaTrash className="mr-2 text-sm md:text-base" />
+                                            Delete Order
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            )}
-        </div>
+                )
+            }
+        </div >
     );
 };
 

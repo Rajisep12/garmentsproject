@@ -59,7 +59,7 @@ function App() {
             newestOnTop={false}
             closeOnClick
             pauseOnHover
-            theme="dark"
+            theme="colored"
           />
 
           <Routes>

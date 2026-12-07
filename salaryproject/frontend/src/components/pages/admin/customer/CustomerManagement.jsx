@@ -62,9 +62,9 @@ const CustomerManagement = () => {
         zip_code: "",
         mobile: "",
         gst: "",
-        cgst: "",
-        sgst: "",
-        igst: ""
+        cgst: "0.00",
+        sgst: "0.00",
+        igst: "0.00"
     });
 
     useEffect(() => {
@@ -329,7 +329,7 @@ const CustomerManagement = () => {
         return matchesSearch;
     });
 
-  
+
 
     return (
         <div className="space-y-4 md:space-y-6 p-3 md:p-4 lg:p-6">
@@ -630,7 +630,7 @@ const CustomerManagement = () => {
                                                 ...prev,
                                                 mobile: e.target.value
                                             }))
-                                            
+
                                         }
                                     />
 
@@ -657,25 +657,28 @@ const CustomerManagement = () => {
                                     <Input label="Street Address *"
                                         value={newCustomer.street_address}
                                         onChange={(e) => setNewCustomer((prev) => ({
-                                                ...prev,
-                                                street_address: e.target.value
-                                            }))} />
+                                            ...prev,
+                                            street_address: e.target.value
+                                        }))} />
 
                                     <div className="grid md:grid-cols-3 gap-4">
                                         <Input label="City"
                                             value={newCustomer.city}
                                             onChange={(e) => setNewCustomer((prev) => ({
-                                                ...prev, city: e.target.value }))} />
+                                                ...prev, city: e.target.value
+                                            }))} />
 
                                         <Input label="State"
                                             value={newCustomer.state}
                                             onChange={(e) => setNewCustomer((prev) => ({
-                                                ...prev, state: e.target.value }))} />
+                                                ...prev, state: e.target.value
+                                            }))} />
 
                                         <Input label="Pincode"
                                             value={newCustomer.zip_code}
                                             onChange={(e) => setNewCustomer((prev) => ({
-                                                ...prev, zip_code: e.target.value }))} />
+                                                ...prev, zip_code: e.target.value
+                                            }))} />
                                     </div>
                                 </div>
                             </div>
@@ -689,19 +692,22 @@ const CustomerManagement = () => {
                                         step="0.01"
                                         value={newCustomer.cgst}
                                         onChange={(e) => setNewCustomer((prev) => ({
-                                                ...prev, cgst: e.target.value }))} />
+                                            ...prev, cgst: e.target.value
+                                        }))} />
 
                                     <Input label="SGST %" type="number"
                                         step="0.01"
                                         value={newCustomer.sgst}
                                         onChange={(e) => setNewCustomer((prev) => ({
-                                                ...prev, sgst: e.target.value }))} />
+                                            ...prev, sgst: e.target.value
+                                        }))} />
 
                                     <Input label="IGST %" type="number"
                                         step="0.01"
                                         value={newCustomer.igst}
                                         onChange={(e) => setNewCustomer((prev) => ({
-                                                ...prev, igst: e.target.value }))} />
+                                            ...prev, igst: e.target.value
+                                        }))} />
                                 </div>
                             </div>
                         </div>

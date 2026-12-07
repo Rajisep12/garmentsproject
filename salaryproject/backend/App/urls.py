@@ -22,7 +22,7 @@ urlpatterns = [
     
     # Order
     path('admin/order/', admin_methods.order_list_create, name='order-list-create'),
-    #path('admin/order/<int:pk>/', admin_methods.customer_update_delete, name='customer-update-delete'),
+    path('admin/order/<int:pk>/', admin_methods.order_update_delete, name='order-update-delete'),
 
     # Payment
     path('admin/payment/', admin_methods.payment_list_create, name='payment-list-create'),

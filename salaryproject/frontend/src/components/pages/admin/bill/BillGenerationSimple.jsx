@@ -145,7 +145,7 @@ const BillGenerationSimple = () => {
         setIsLoading(true);
         try {
             const response = await axios.get(
-                `${BASE_URL}/admin/order/`,
+                `${BASE_URL}/admin/order/?all=true`,
                 {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("adminAccessToken")}`,

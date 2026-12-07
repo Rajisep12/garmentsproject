@@ -35,7 +35,7 @@ const Services = () => {
   const servicesList = [
     {
       step: "01",
-      icon: <FaLayerGroup className="text-amber-400 text-xl" />,
+      icon: <FaLayerGroup className="text-red-600 text-xl" />,
       title: "Fabric Sourcing & Procurement",
       subtitle: "Yarn & Raw Knit Fabric Purchase",
       description:
@@ -51,7 +51,7 @@ const Services = () => {
     },
     {
       step: "02",
-      icon: <FaAward className="text-amber-400 text-xl" />,
+      icon: <FaAward className="text-red-600 text-xl" />,
       title: "Dyeing, Bio-Washing & Finishing",
       subtitle: "Eco-Friendly Softness & Color Retention",
       description:
@@ -66,7 +66,7 @@ const Services = () => {
     },
     {
       step: "03",
-      icon: <FaCut className="text-amber-400 text-xl" />,
+      icon: <FaCut className="text-red-600 text-xl" />,
       title: "Pattern Engineering & Precision Cutting",
       subtitle: "CAD Grading & Lay Planning",
       description:
@@ -81,7 +81,7 @@ const Services = () => {
     },
     {
       step: "04",
-      icon: <FaIndustry className="text-amber-400 text-xl" />,
+      icon: <FaIndustry className="text-red-600 text-xl" />,
       title: "Industrial Stitching & Garment Assembly",
       subtitle: "Juki Multi-Needle Production Lines",
       description:
@@ -96,7 +96,7 @@ const Services = () => {
     },
     {
       step: "05",
-      icon: <FaPrint className="text-amber-400 text-xl" />,
+      icon: <FaPrint className="text-red-600 text-xl" />,
       title: "Printing & Computerized Embroidery",
       subtitle: "High-Definition Graphics & Branding",
       description:
@@ -111,7 +111,7 @@ const Services = () => {
     },
     {
       step: "06",
-      icon: <FaTags className="text-amber-400 text-xl" />,
+      icon: <FaTags className="text-red-600 text-xl" />,
       title: "Private Labeling & Export Packaging",
       subtitle: "Ready for Retail Shelves & E-Commerce",
       description:
@@ -130,13 +130,13 @@ const Services = () => {
     <div className="space-y-16 py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold tracking-wider uppercase">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#36050e] border border-rose-700/60 text-rose-200 text-xs font-bold tracking-wider uppercase shadow-sm">
           <span>Complete Textile Solutions</span>
         </div>
         <h1 className="text-3xl sm:text-5xl font-serif font-black text-white">
           Our Garment Manufacturing Services
         </h1>
-        <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+        <p className="text-sm sm:text-base text-rose-100/90 leading-relaxed">
           From fabric procurement and custom bio-washing to high-speed sewing, printing, and private labeling, Hayati Garments delivers turnkey manufacturing for clothing brands across India and abroad.
         </p>
       </div>
@@ -146,38 +146,38 @@ const Services = () => {
         {servicesList.map((service) => (
           <div
             key={service.step}
-            className="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition-all duration-300 flex flex-col justify-between space-y-4 hover:shadow-xl hover:shadow-amber-500/5 group"
+            className="p-6 rounded-2xl bg-[#34050d] border border-rose-900/80 hover:border-rose-500/70 transition-all duration-300 flex flex-col justify-between space-y-4 hover:shadow-2xl hover:shadow-black/50 group text-white"
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center group-hover:border-amber-500/40 transition-colors">
+                <div className="w-12 h-12 rounded-xl bg-[#200205] border border-rose-800/80 flex items-center justify-center group-hover:border-rose-500 transition-colors shadow-xs">
                   {service.icon}
                 </div>
-                <span className="text-2xl font-black text-slate-700 group-hover:text-amber-500/40 transition-colors font-serif">
+                <span className="text-2xl font-black text-rose-800/50 group-hover:text-rose-400/60 transition-colors font-serif">
                   {service.step}
                 </span>
               </div>
 
               <div>
-                <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-rose-400 uppercase tracking-wider">
                   {service.subtitle}
                 </span>
                 <h3 className="text-lg font-bold text-white mt-0.5">{service.title}</h3>
               </div>
 
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-rose-200/80 leading-relaxed">
                 {service.description}
               </p>
             </div>
 
-            <div className="pt-4 border-t border-slate-800/80">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
+            <div className="pt-4 border-t border-rose-900/60">
+              <span className="text-[10px] font-bold text-rose-300/70 uppercase tracking-wider block mb-2">
                 Core Capabilities:
               </span>
-              <ul className="space-y-1.5 text-xs text-slate-300">
+              <ul className="space-y-1.5 text-xs text-rose-200">
                 {service.capabilities.map((cap, i) => (
                   <li key={i} className="flex items-center gap-2">
-                    <FaCheckCircle className="text-amber-400 text-[10px] shrink-0" />
+                    <FaCheckCircle className="text-rose-400 text-[10px] shrink-0" />
                     <span>{cap}</span>
                   </li>
                 ))}
@@ -188,21 +188,21 @@ const Services = () => {
       </div>
 
       {/* Sample & Production Quote Request Form */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-10 lg:p-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-3xl bg-[#34050d] border border-rose-900/80 p-6 sm:p-10 lg:p-12 shadow-2xl">
         <div className="lg:col-span-6 space-y-4">
-          <span className="text-xs font-bold text-amber-400 tracking-widest uppercase">
+          <span className="text-xs font-bold text-rose-400 tracking-widest uppercase">
             Start Your Production
           </span>
           <h2 className="text-2xl sm:text-4xl font-serif font-black text-white">
             Request a Custom Sample or Manufacturing Quotation
           </h2>
-          <p className="text-sm text-slate-300 leading-relaxed">
+          <p className="text-sm text-rose-100/90 leading-relaxed">
             Fill out your basic garment requirements below. We will immediately analyze your fabric specs and connect with you on WhatsApp with transparent factory costing, lead times, and pre-production sample timelines.
           </p>
 
-          <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2 text-xs text-slate-400">
-            <div className="flex items-center gap-2 text-white font-semibold">
-              <FaTools className="text-amber-400" />
+          <div className="p-4 rounded-xl bg-[#200205] border border-rose-900/80 space-y-2 text-xs text-rose-200/80">
+            <div className="flex items-center gap-2 text-white font-bold">
+              <FaTools className="text-rose-400" />
               <span>Direct Factory Support:</span>
             </div>
             <p>
@@ -215,56 +215,56 @@ const Services = () => {
         <div className="lg:col-span-6">
           <form
             onSubmit={handleInquiry}
-            className="p-6 rounded-2xl bg-slate-950 border border-slate-800 space-y-4"
+            className="p-6 rounded-2xl bg-[#200205] border border-rose-900/80 space-y-4"
           >
-            <h3 className="text-base font-bold text-white border-b border-slate-800 pb-3">
+            <h3 className="text-base font-bold text-white border-b border-rose-900/60 pb-3">
               Quick Production Inquiry
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Your Name *</label>
+                <label className="block text-[11px] font-medium text-rose-200 mb-1">Your Name *</label>
                 <input
                   type="text"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. Anand Sharma"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"
+                  className="w-full px-3 py-2 rounded-lg bg-[#140103] border border-rose-900/80 text-xs text-white placeholder-rose-300/40 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Brand / Company Name</label>
+                <label className="block text-[11px] font-medium text-rose-200 mb-1">Brand / Company Name</label>
                 <input
                   type="text"
                   value={formData.brand}
                   onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
                   placeholder="e.g. Apex Clothing Co."
-                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"
+                  className="w-full px-3 py-2 rounded-lg bg-[#140103] border border-rose-900/80 text-xs text-white placeholder-rose-300/40 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">WhatsApp Phone *</label>
+                <label className="block text-[11px] font-medium text-rose-200 mb-1">WhatsApp Phone *</label>
                 <input
                   type="tel"
                   required
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="e.g. 9876543210"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"
+                  className="w-full px-3 py-2 rounded-lg bg-[#140103] border border-rose-900/80 text-xs text-white placeholder-rose-300/40 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Garment Style</label>
+                <label className="block text-[11px] font-medium text-rose-200 mb-1">Garment Style</label>
                 <select
                   value={formData.garmentType}
                   onChange={(e) => setFormData({ ...formData, garmentType: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"
+                  className="w-full px-3 py-2 rounded-lg bg-[#140103] border border-rose-900/80 text-xs text-white focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                 >
                   <option value="Round Neck Half Sleeve">Round Neck Half Sleeve</option>
                   <option value="Round Neck Full Sleeve">Round Neck Full Sleeve</option>
@@ -283,7 +283,7 @@ const Services = () => {
             </div>
 
             <div>
-              <label className="block text-[11px] text-slate-400 mb-1">
+              <label className="block text-[11px] font-medium text-rose-200 mb-1">
                 Target Quantity (pcs) & Fabric Requirements
               </label>
               <textarea
@@ -291,13 +291,13 @@ const Services = () => {
                 value={formData.fabricRequirements}
                 onChange={(e) => setFormData({ ...formData, fabricRequirements: e.target.value })}
                 placeholder="e.g. Need 200 pcs of 240 GSM Oversized Tees in Black and Off-White with chest DTF print."
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"
+                className="w-full px-3 py-2 rounded-lg bg-[#140103] border border-rose-900/80 text-xs text-white placeholder-rose-300/40 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-all"
+              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/40 transition-all hover:scale-[1.01]"
             >
               <FaWhatsapp className="text-lg" />
               <span>Send Manufacturing Inquiry to WhatsApp (9944356661)</span>

@@ -64,8 +64,12 @@ class TblOrderSerializer(serializers.ModelSerializer):
         model = TblOrder
         fields = [
             'id',
+            'order_date',
             'dc_number',
             'company_name',
+            'amount',
+            'total_qty',
+            'shortage',
             'customer_city',
             'customer_name',
             'customer_cgst',

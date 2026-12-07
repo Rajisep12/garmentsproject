@@ -11,7 +11,7 @@ const WebsiteLayout = () => {
   const { totalPieces, setIsCartOpen } = useCart();
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-amber-500 selection:text-slate-950">
+    <div className="min-h-screen flex flex-col bg-[#240307] text-rose-50 antialiased selection:bg-rose-600 selection:text-white">
       <Navbar />
 
       <main className="flex-1">
@@ -29,7 +29,7 @@ const WebsiteLayout = () => {
         {totalPieces > 0 && (
           <button
             onClick={() => setIsCartOpen(true)}
-            className="group flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs shadow-xl shadow-amber-500/25 transition-all hover:scale-105 animate-bounce"
+            className="group flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-red-700 hover:from-red-700 hover:to-rose-800 text-white font-bold text-xs shadow-xl shadow-red-600/35 transition-all hover:scale-105 animate-bounce"
           >
             <FaShoppingBag className="text-sm" />
             <span>Order Cart ({totalPieces} pcs)</span>
@@ -41,7 +41,7 @@ const WebsiteLayout = () => {
           href="https://www.instagram.com/hayati_garments/"
           target="_blank"
           rel="noreferrer"
-          className="group w-14 h-14 rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] hover:from-[#fbad50] hover:via-[#e6405c] hover:to-[#cd486b] text-white flex items-center justify-center shadow-xl shadow-rose-950/60 hover:shadow-rose-600/40 hover:scale-110 transition-all duration-300 relative"
+          className="group w-14 h-14 rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] hover:from-[#fbad50] hover:via-[#e6405c] hover:to-[#cd486b] text-white flex items-center justify-center shadow-xl shadow-rose-950/40 hover:shadow-rose-600/40 hover:scale-110 transition-all duration-300 relative"
           aria-label="Instagram Profile"
           title="Follow @hayati_garments on Instagram"
         >
@@ -53,12 +53,12 @@ const WebsiteLayout = () => {
           href={`https://wa.me/${COMPANY_DETAILS.whatsappNumber}?text=Hello%20Hayati%20Garments,%20I%20have%20an%20inquiry%20regarding%20garment%20production.`}
           target="_blank"
           rel="noreferrer"
-          className="group w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white flex items-center justify-center shadow-xl shadow-emerald-900/60 hover:scale-110 transition-all duration-300 relative"
+          className="group w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shadow-xl shadow-emerald-900/40 hover:scale-110 transition-all duration-300 relative"
           aria-label="Direct WhatsApp Contact"
           title="Chat with Tirupur Factory on WhatsApp"
         >
-          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-amber-400 rounded-full border-2 border-slate-900 animate-ping" />
-          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-amber-400 rounded-full border-2 border-slate-900" />
+          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-white animate-ping" />
+          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-white" />
           <FaWhatsapp className="text-2xl" />
         </a>
       </div>

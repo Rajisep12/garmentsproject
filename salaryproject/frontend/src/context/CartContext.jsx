@@ -28,7 +28,7 @@ export const CartProvider = ({ children }) => {
     const size = options.size || (product.sizes ? product.sizes[0] : "L");
     const color = options.color || (product.colors ? product.colors[0].name : "Black");
     const gsm = options.gsm || product.defaultGsm || 180;
-    const quantity = parseInt(options.quantity, 10) || product.moq || 50;
+    const quantity = parseInt(options.quantity, 10) || 10;
     const customNotes = options.customNotes || "";
 
     const cartItemId = `${product.id}-${size}-${color.replace(/\s+/g, "")}-${gsm}`;

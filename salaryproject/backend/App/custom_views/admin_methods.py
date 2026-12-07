@@ -24,7 +24,7 @@ from django.template.loader import render_to_string
 from django.http import HttpResponse
 import tempfile
 import io
-from xhtml2pdf import pisa
+#from xhtml2pdf import pisa
 import io
 import zipfile
 from django.template.loader import render_to_string
@@ -59,7 +59,7 @@ def employee_list_create(request):
     search_query = request.GET.get('search', '')
     fetch_all = request.GET.get('all', 'false').lower() == 'true'
 
-    queryset = TblEmployee.objects.filter(is_deleted=False)
+    queryset = TblEmployee.objects.filter(is_deleted=False).order_by('id')
 
     if search_query:
         queryset = queryset.filter(name__icontains=search_query)
@@ -262,10 +262,10 @@ def order_list_create(request):
     search_query = request.GET.get('search', '')
     fetch_all = request.GET.get('all', 'false').lower() == 'true'
 
-    queryset = TblOrder.objects.filter(is_deleted=False)
+    queryset = TblOrder.objects.filter(is_deleted=False).order_by('-id')
 
     if search_query:
-        queryset = queryset.filter(name__icontains=search_query)
+        queryset = queryset.filter(Q(dc_number__icontains=search_query) | Q(company_name__name__icontains=search_query))
 
     # ✅ If all=true return full list
     if fetch_all:
@@ -280,6 +280,25 @@ def order_list_create(request):
     serializer = TblOrderSerializer(page, many=True)
     return paginator.get_paginated_response(serializer.data)
     
+
+@api_view(['PUT', 'PATCH', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def order_update_delete(request, pk):
+    instance = get_object_or_404(TblOrder, pk)
+    if not instance:
+        return Response({"error": "Order not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method in ['PUT', 'PATCH']:
+        serializer = TblOrderSerializer(instance, data=request.data, partial=(request.method == 'PATCH'))
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    instance.is_deleted = True
+    instance.save()
+    return Response({"message": "Order deleted"}, status=status.HTTP_200_OK)
+
 
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
